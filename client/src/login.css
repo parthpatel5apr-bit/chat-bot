@@ -1,0 +1,79 @@
+/* Full screen center */
+.login-container {
+  height: 100vh;
+  width: 100vw;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* Card */
+.login-container h2 {
+  color: #ffffff;
+  margin-bottom: 20px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.login-container input {
+  width: 320px;
+  padding: 14px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  background: #1f2c34;
+  color: #ffffff;
+}
+
+.login-container input::placeholder {
+  color: #9db0ba;
+}
+
+/* Button */
+.login-container button {
+  width: 320px;
+  padding: 14px;
+  margin-top: 15px;
+  background: #25d366;
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.login-container button:hover {
+  background: #1ebe5d;
+}
+
+/* Switch login/register */
+.switch {
+  margin-top: 18px;
+  color: #cfd9de;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.switch:hover {
+  color: #ffffff;
+}
+
+/* Error message */
+.error {
+  background: #ff4d4f;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  width: 320px;
+  text-align: center;
+  font-size: 14px;
+}

@@ -1,0 +1,26 @@
+body { margin: 0; font-family: Inter, system-ui, Arial; background: #111; color: #eee; }
+.auth-form { max-width: 360px; margin: 60px auto; display: flex; flex-direction: column; gap: 12px; background: #1b1b1b; padding: 20px; border-radius: 10px; }
+.auth-form input { padding: 10px; border-radius: 6px; border: 1px solid #333; background: #222; color: #eee; }
+.auth-form button { padding: 10px; border: none; border-radius: 6px; background: #00a884; color: #fff; cursor: pointer; }
+.error { color: #ff6b6b; }
+
+.chat-layout { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+.sidebar { border-right: 1px solid #222; background: #0f0f0f; }
+.profile { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid #222; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: #2b2b2b; display: grid; place-items: center; font-weight: bold; }
+.info .name { font-weight: 600; }
+.info .about { font-size: 12px; color: #aaa; }
+.contacts { overflow-y: auto; }
+.contact { display: flex; gap: 12px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #151515; }
+.contact.active { background: #161616; }
+.contact .avatar { width: 36px; height: 36px; border-radius: 50%; background: #2b2b2b; display: grid; place-items: center; font-weight: bold; }
+.chat-main { display: flex; flex-direction: column; }
+.chat-window { display: flex; flex-direction: column; height: 100vh; }
+.chat-header { padding: 16px; border-bottom: 1px solid #222; background: #0f0f0f; }
+.message-list { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.message { max-width: 60%; padding: 10px 12px; border-radius: 12px; }
+.message.me { align-self: flex-end; background: #075e54; }
+.message.peer { align-self: flex-start; background: #262626; }
+.message-input { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #222; background: #0f0f0f; }
+.message-input input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #333; background: #1a1a1a; color: #eee; }
+.message-input button { padding: 10px 16px; border: none; border-radius: 8px; background: #00a884; color: #fff; cursor: pointer; }
