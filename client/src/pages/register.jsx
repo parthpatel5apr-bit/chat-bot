@@ -1,3 +1,4 @@
+//register.jsx
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -87,6 +88,7 @@ export default function Register({ setCurrentUser }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             style={styles.input}
+
           />
           <input
             type="file"

@@ -2,6 +2,22 @@ import React, { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import "./ChatApp.css";
 
+// MUI
+import {
+  Avatar,
+  Badge,
+  IconButton,
+  Popover,
+  Button,
+  Divider,
+} from "@mui/material";
+
+import ChatIcon from "@mui/icons-material/Chat";
+import CallIcon from "@mui/icons-material/Call";
+import GroupsIcon from "@mui/icons-material/Groups";
+import SettingsIcon from "@mui/icons-material/Settings";
+import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
+
 const SOCKET_URL = "http://localhost:5001";
 
 export default function ChatApp({ currentUser }) {
@@ -12,12 +28,16 @@ export default function ChatApp({ currentUser }) {
   const [room, setRoom] = useState("");
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
-  const [showPopup, setShowPopup] = useState(false);
 
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [selectedMembers, setSelectedMembers] = useState([]);
 
+  // profile
+  const [currentUserProfile, setCurrentUserProfile] = useState(null);
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  /* ---------------- SOCKET ---------------- */
   useEffect(() => {
     socketRef.current = io(SOCKET_URL);
 
@@ -30,16 +50,9 @@ export default function ChatApp({ currentUser }) {
     return () => socketRef.current.disconnect();
   }, [room]);
 
+  /* ---------------- USERS ---------------- */
   useEffect(() => {
-    const defaultUsers = [
-      { username: "Tarun", profile: null },
-      { username: "Vishal", profile: null },
-      { username: "Shivam", profile: null },
-      { username: "loy", profile: null },
-      { username: "maitri", profile: null },
-      { username: "taimur", profile: null },
-      { username: "saurav", profile: null },
-    ];
+    const defaultUsers = [{ username: "saurav", profile: null }];
 
     const storedUsers = JSON.parse(localStorage.getItem("users") || "[]");
 
@@ -58,8 +71,12 @@ export default function ChatApp({ currentUser }) {
     );
 
     setUsers(uniqueUsers);
+
+    const me = storedUsers.find((u) => u.username === currentUser);
+    setCurrentUserProfile(me?.profile || null);
   }, [currentUser]);
 
+  /* ---------------- CHAT ---------------- */
   const joinRoom = (roomId) => {
     setRoom(roomId);
     setMessages([]);
@@ -89,6 +106,7 @@ export default function ChatApp({ currentUser }) {
 
   const dmRoomId = (user) => [currentUser, user].sort().join("-");
 
+  /* ---------------- GROUP ---------------- */
   const toggleMember = (username) => {
     setSelectedMembers((prev) =>
       prev.includes(username)
@@ -111,6 +129,7 @@ export default function ChatApp({ currentUser }) {
     joinRoom(groupName);
   };
 
+  /* ---------------- PROFILE ---------------- */
   const handleProfileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -119,61 +138,58 @@ export default function ChatApp({ currentUser }) {
     reader.onloadend = () => {
       const storedUsers = JSON.parse(localStorage.getItem("users") || "[]");
       const updated = storedUsers.map((u) =>
-        u.username === currentUser ? { ...u, profile: reader.result } : u
+        u.username === currentUser
+          ? { ...u, profile: reader.result }
+          : u
       );
       localStorage.setItem("users", JSON.stringify(updated));
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.username === currentUser ? { ...u, profile: reader.result } : u
-        )
-      );
+      setCurrentUserProfile(reader.result);
     };
     reader.readAsDataURL(file);
   };
 
-  const renderProfileIcon = (user) => {
-    if (user.profile) {
-      return (
-        <img
-          src={user.profile}
-          alt="profile"
-          className="profile-icon"
-        />
-      );
-    }
-    return (
-      <div className="profile-icon initial-icon">
-        {user.username.charAt(0).toUpperCase()}
-      </div>
-    );
-  };
+  const openProfile = (e) => setAnchorEl(e.currentTarget);
+  const closeProfile = () => setAnchorEl(null);
 
+  /* ---------------- UI ---------------- */
   return (
     <div className="chat-container">
+      {/* 🔥 LEFT ICON BAR (WHATSAPP STYLE) */}
+      <div className="icon-sidebar">
+        <IconButton>
+          <Badge badgeContent={1} color="success">
+            <ChatIcon />
+          </Badge>
+        </IconButton>
+
+        <IconButton>
+          <Badge badgeContent={1} color="error">
+            <CallIcon />
+          </Badge>
+        </IconButton>
+
+        <IconButton>
+          <GroupsIcon />
+        </IconButton>
+
+        <div className="icon-spacer" />
+
+        <IconButton>
+          <SettingsIcon />
+        </IconButton>
+
+        <IconButton onClick={openProfile}>
+          <Avatar src={currentUserProfile}>
+            {currentUser[0].toUpperCase()}
+          </Avatar>
+        </IconButton>
+      </div>
+
+      {/* EXISTING SIDEBAR (UNCHANGED LOGIC) */}
       <aside className="sidebar">
         <div className="sidebar-header">
           <h3>Chats</h3>
           <button onClick={() => setShowGroupModal(true)}>＋</button>
-        </div>
-
-        <div
-          className="current-user-wrapper"
-          onMouseEnter={() => setShowPopup(true)}
-          onMouseLeave={() => setShowPopup(false)}
-        >
-          <div className="current-user">
-            {renderProfileIcon({ username: currentUser, profile: null })}
-            <b>{currentUser}</b>
-            <input type="file" accept="image/*" onChange={handleProfileChange} />
-          </div>
-
-          {showPopup && (
-            <div className="profile-popup">
-              <h4>{currentUser}'s Profile</h4>
-              <p>You can update your profile picture here.</p>
-              <p>More details can be added...</p>
-            </div>
-          )}
         </div>
 
         <p className="section">Groups</p>
@@ -194,7 +210,8 @@ export default function ChatApp({ currentUser }) {
             className="chat-item"
             onClick={() => joinRoom(dmRoomId(u.username))}
           >
-            {renderProfileIcon(u)}
+            <Avatar src={u.profile}>{u.username[0].toUpperCase()}</Avatar>
+
             <div className="user-info">
               <div className="user-name">{u.username}</div>
               <div className="tap-text">Tap to chat</div>
@@ -203,6 +220,7 @@ export default function ChatApp({ currentUser }) {
         ))}
       </aside>
 
+      {/* CHAT WINDOW */}
       <main className="chat-window">
         <div className="chat-header">{room || "Select a chat"}</div>
 
@@ -233,15 +251,58 @@ export default function ChatApp({ currentUser }) {
         )}
       </main>
 
+      {/* PROFILE POPOVER */}
+      <Popover
+        open={Boolean(anchorEl)}
+        anchorEl={anchorEl}
+        onClose={closeProfile}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        transformOrigin={{ vertical: "bottom", horizontal: "left" }}
+      >
+        <div style={{ padding: 20, width: 220, textAlign: "center" }}>
+          <Avatar
+            src={currentUserProfile}
+            sx={{ width: 80, height: 80, margin: "auto" }}
+          >
+            {currentUser[0].toUpperCase()}
+          </Avatar>
+
+          <h3>{currentUser}</h3>
+
+          <Divider sx={{ my: 1 }} />
+
+          <Button
+            component="label"
+            variant="outlined"
+            startIcon={<PhotoCameraIcon />}
+            fullWidth
+          >
+            Change Photo
+            <input
+              hidden
+              type="file"
+              accept="image/*"
+              onChange={handleProfileChange}
+            />
+          </Button>
+        </div>
+      </Popover>
+
+      {/* GROUP MODAL (ADDED CLOSE BUTTON) */}
       {showGroupModal && (
         <div className="modal-bg">
           <div className="modal">
-            <h3>Create Group</h3>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <h3>Create Group</h3>
+              <button onClick={() => setShowGroupModal(false)}>✖</button>
+            </div>
+
             <input
               placeholder="Group name"
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
             />
+
             {users.map((u) => (
               <label key={u.username}>
                 <input
@@ -251,6 +312,7 @@ export default function ChatApp({ currentUser }) {
                 {u.username}
               </label>
             ))}
+
             <button onClick={createGroup}>Create</button>
           </div>
         </div>
